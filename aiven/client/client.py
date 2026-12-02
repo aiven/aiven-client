@@ -1220,6 +1220,46 @@ class AivenClient(AivenClientBase):
     def get_project_vpc(self, project: str, project_vpc_id: str) -> Mapping:
         return self.verify(self.get, self.build_path("project", project, "vpcs", project_vpc_id))
 
+    def get_project_vpc_azure_virtual_hub_connection(self, project: str, project_vpc_id: str) -> Mapping:
+        return self.verify(
+            self.get,
+            self.build_path("project", project, "vpcs", project_vpc_id, "azure-virtual-hub-connection"),
+        )
+
+    def create_project_vpc_azure_virtual_hub_connection(
+        self,
+        project: str,
+        project_vpc_id: str,
+        *,
+        hub_subscription_id: str,
+        hub_resource_group_name: str,
+        virtual_hub_name: str,
+        hub_tenant_id: str,
+        connection_name: str | None = None,
+        enable_internet_security: bool | None = None,
+    ) -> Mapping:
+        body: dict[str, Any] = {
+            "hub_subscription_id": hub_subscription_id,
+            "hub_resource_group_name": hub_resource_group_name,
+            "virtual_hub_name": virtual_hub_name,
+            "hub_tenant_id": hub_tenant_id,
+        }
+        if connection_name is not None:
+            body["connection_name"] = connection_name
+        if enable_internet_security is not None:
+            body["enable_internet_security"] = enable_internet_security
+        return self.verify(
+            self.post,
+            self.build_path("project", project, "vpcs", project_vpc_id, "azure-virtual-hub-connection"),
+            body=body,
+        )
+
+    def delete_project_vpc_azure_virtual_hub_connection(self, project: str, project_vpc_id: str) -> Mapping:
+        return self.verify(
+            self.delete,
+            self.build_path("project", project, "vpcs", project_vpc_id, "azure-virtual-hub-connection"),
+        )
+
     def refresh_project_vpc_peering_connections(self, project: str, project_vpc_id: str) -> Mapping:
         return self.verify(
             self.post,
@@ -2902,6 +2942,68 @@ class AivenClient(AivenClientBase):
                 organization_id,
                 "vpcs",
                 organization_vpc_id,
+            ),
+        )
+
+    def get_organization_vpc_azure_virtual_hub_connection(
+        self, organization_id: str, organization_vpc_id: str
+    ) -> Mapping:
+        return self.verify(
+            self.get,
+            self.build_path(
+                "organization",
+                organization_id,
+                "vpcs",
+                organization_vpc_id,
+                "azure-virtual-hub-connection",
+            ),
+        )
+
+    def create_organization_vpc_azure_virtual_hub_connection(
+        self,
+        organization_id: str,
+        organization_vpc_id: str,
+        *,
+        hub_subscription_id: str,
+        hub_resource_group_name: str,
+        virtual_hub_name: str,
+        hub_tenant_id: str,
+        connection_name: str | None = None,
+        enable_internet_security: bool | None = None,
+    ) -> Mapping:
+        body: dict[str, Any] = {
+            "hub_subscription_id": hub_subscription_id,
+            "hub_resource_group_name": hub_resource_group_name,
+            "virtual_hub_name": virtual_hub_name,
+            "hub_tenant_id": hub_tenant_id,
+        }
+        if connection_name is not None:
+            body["connection_name"] = connection_name
+        if enable_internet_security is not None:
+            body["enable_internet_security"] = enable_internet_security
+        return self.verify(
+            self.post,
+            self.build_path(
+                "organization",
+                organization_id,
+                "vpcs",
+                organization_vpc_id,
+                "azure-virtual-hub-connection",
+            ),
+            body=body,
+        )
+
+    def delete_organization_vpc_azure_virtual_hub_connection(
+        self, organization_id: str, organization_vpc_id: str
+    ) -> Mapping:
+        return self.verify(
+            self.delete,
+            self.build_path(
+                "organization",
+                organization_id,
+                "vpcs",
+                organization_vpc_id,
+                "azure-virtual-hub-connection",
             ),
         )
 
