@@ -3960,6 +3960,59 @@ ssl.truststore.type=JKS
             print(ex.response.text)
             raise
 
+    @arg.project
+    @arg.json
+    @arg("--project-vpc-id", required=True, help=_project_vpc_id_help)
+    def vpc__azure_virtual_hub_connection__get(self) -> None:
+        """Show the Azure Virtual WAN hub connection for a project VPC"""
+        project_name = self.get_project()
+        connection = self.client.get_project_vpc_azure_virtual_hub_connection(
+            project=project_name,
+            project_vpc_id=self.args.project_vpc_id,
+        )
+        self.print_response(connection, json=self.args.json, single_item=True)
+
+    @arg.project
+    @arg.json
+    @arg("--project-vpc-id", required=True, help=_project_vpc_id_help)
+    @arg("--hub-subscription-id", required=True, help="Azure subscription ID that contains the virtual hub")
+    @arg("--hub-resource-group-name", required=True, help="Resource group of the virtual hub")
+    @arg("--virtual-hub-name", required=True, help="Virtual hub name")
+    @arg("--hub-tenant-id", required=True, help="Microsoft Entra tenant ID for the hub subscription")
+    @arg("--connection-name", help="Hub virtual network connection name in Azure (optional)")
+    @arg(
+        "--enable-internet-security",
+        help="Enable Azure internet security on the hub connection",
+        action="store_true",
+        default=False,
+    )
+    def vpc__azure_virtual_hub_connection__create(self) -> None:
+        """Attach a project VPC to a customer Azure Virtual WAN hub"""
+        project_name = self.get_project()
+        connection = self.client.create_project_vpc_azure_virtual_hub_connection(
+            project=project_name,
+            project_vpc_id=self.args.project_vpc_id,
+            hub_subscription_id=self.args.hub_subscription_id,
+            hub_resource_group_name=self.args.hub_resource_group_name,
+            virtual_hub_name=self.args.virtual_hub_name,
+            hub_tenant_id=self.args.hub_tenant_id,
+            connection_name=self.args.connection_name,
+            enable_internet_security=self.args.enable_internet_security,
+        )
+        self.print_response(connection, json=self.args.json, single_item=True)
+
+    @arg.project
+    @arg.json
+    @arg("--project-vpc-id", required=True, help=_project_vpc_id_help)
+    def vpc__azure_virtual_hub_connection__delete(self) -> None:
+        """Delete the Azure Virtual WAN hub connection for a project VPC"""
+        project_name = self.get_project()
+        connection = self.client.delete_project_vpc_azure_virtual_hub_connection(
+            project=project_name,
+            project_vpc_id=self.args.project_vpc_id,
+        )
+        self.print_response(connection, json=self.args.json, single_item=True)
+
     def _validate_using_cloud_vpc(self) -> None:
         """Raise an error if we might unexpectedly end up using a Project VPC"""
         # If the user was specific about VPC then we don't need to worry
@@ -5802,6 +5855,56 @@ ssl.truststore.type=JKS
             organization_vpc_id=self.args.organization_vpc_id,
         )
         self.print_response([vpc], json=self.args.json)
+
+    @arg.json
+    @arg.organization_id
+    @arg("--organization-vpc-id", required=True)
+    def organization__vpc__azure_virtual_hub_connection__get(self) -> None:
+        """Show the Azure Virtual WAN hub connection for an organization VPC"""
+        connection = self.client.get_organization_vpc_azure_virtual_hub_connection(
+            organization_id=self.args.organization_id,
+            organization_vpc_id=self.args.organization_vpc_id,
+        )
+        self.print_response(connection, json=self.args.json, single_item=True)
+
+    @arg.json
+    @arg.organization_id
+    @arg("--organization-vpc-id", required=True)
+    @arg("--hub-subscription-id", required=True, help="Azure subscription ID that contains the virtual hub")
+    @arg("--hub-resource-group-name", required=True, help="Resource group of the virtual hub")
+    @arg("--virtual-hub-name", required=True, help="Virtual hub name")
+    @arg("--hub-tenant-id", required=True, help="Microsoft Entra tenant ID for the hub subscription")
+    @arg("--connection-name", help="Hub virtual network connection name in Azure (optional)")
+    @arg(
+        "--enable-internet-security",
+        help="Enable Azure internet security on the hub connection",
+        action="store_true",
+        default=False,
+    )
+    def organization__vpc__azure_virtual_hub_connection__create(self) -> None:
+        """Attach an organization VPC to a customer Azure Virtual WAN hub"""
+        connection = self.client.create_organization_vpc_azure_virtual_hub_connection(
+            organization_id=self.args.organization_id,
+            organization_vpc_id=self.args.organization_vpc_id,
+            hub_subscription_id=self.args.hub_subscription_id,
+            hub_resource_group_name=self.args.hub_resource_group_name,
+            virtual_hub_name=self.args.virtual_hub_name,
+            hub_tenant_id=self.args.hub_tenant_id,
+            connection_name=self.args.connection_name,
+            enable_internet_security=self.args.enable_internet_security,
+        )
+        self.print_response(connection, json=self.args.json, single_item=True)
+
+    @arg.json
+    @arg.organization_id
+    @arg("--organization-vpc-id", required=True)
+    def organization__vpc__azure_virtual_hub_connection__delete(self) -> None:
+        """Delete the Azure Virtual WAN hub connection for an organization VPC"""
+        connection = self.client.delete_organization_vpc_azure_virtual_hub_connection(
+            organization_id=self.args.organization_id,
+            organization_vpc_id=self.args.organization_vpc_id,
+        )
+        self.print_response(connection, json=self.args.json, single_item=True)
 
     @arg.json
     @arg.organization_id
