@@ -362,6 +362,31 @@ def test_byoc_tags_replace() -> None:
         )
 
 
+def test_refresh_project_vpc_peering_connections_sends_empty_json_body() -> None:
+    aiven_client = AivenClient("test_base_url")
+
+    with patch.object(aiven_client.session, "post") as post_mock:
+        post_mock.return_value = MockResponse(
+            status_code=HTTPStatus.OK,
+            headers={"Content-Type": "application/json"},
+            json_data={"vpcs": []},
+        )
+
+        response = aiven_client.refresh_project_vpc_peering_connections(
+            project="dev-sandbox",
+            project_vpc_id="74f8a8ee-470e-434e-9b08-2ad6cdfc863b",
+        )
+
+        assert response == {"vpcs": []}
+
+        post_mock.assert_called_once_with(
+            "test_base_url/v1/project/dev-sandbox/vpcs/74f8a8ee-470e-434e-9b08-2ad6cdfc863b/peering-connections/refresh",
+            headers={"content-type": "application/json"},
+            params=None,
+            data="{}",
+        )
+
+
 def test_refresh_service_privatelink_aws() -> None:
     aiven_client = AivenClient("test_base_url")
 
