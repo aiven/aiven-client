@@ -4018,3 +4018,33 @@ def test_kafka_connect_custom_plugin_class_get(capsys: CaptureFixture[str]) -> N
         plugin_class_name="io.example.MySourceConnector",
     )
     assert "io.example.MySourceConnector" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["service", "connection-info", "pg", "uri"],
+        ["service", "connection-info", "pg", "string"],
+        ["service", "connection-info", "psql"],
+        ["service", "connection-info", "valkey", "uri"],
+        ["service", "connection-info", "kcat", "--kafka-authentication-method", "sasl"],
+        ["service", "connection-info", "kafkacat", "--kafka-authentication-method", "sasl"],
+    ],
+)
+def test_service_connection_info_requests_secrets(args: list[str]) -> None:
+    aiven_client = mock.Mock(spec_set=AivenClient)
+    aiven_client.get_service.side_effect = RuntimeError("stop after get_service")
+    with pytest.raises(RuntimeError, match="stop after get_service"):
+        build_aiven_cli(aiven_client).run(args=[*args, "--project", "myproject", "myservice"])
+    aiven_client.get_service.assert_called_once_with(project="myproject", service="myservice", include_secrets=True)
+
+
+def test_service_user_get_requests_secrets() -> None:
+    aiven_client = mock.Mock(spec_set=AivenClient)
+    aiven_client.get_service_user.return_value = {"username": "avnadmin", "password": "pwd", "type": "primary"}
+    build_aiven_cli(aiven_client).run(
+        args=["service", "user-get", "--project", "myproject", "myservice", "--username", "avnadmin"]
+    )
+    aiven_client.get_service_user.assert_called_once_with(
+        project="myproject", service="myservice", username="avnadmin", include_secrets=True
+    )

@@ -300,10 +300,11 @@ class AivenClient(AivenClientBase):
             path = self.build_path("project", project, "clouds")
         return self.verify(self.get, path, result_key="clouds")
 
-    def get_service(self, project: str, service: str) -> dict[str, Any]:
+    def get_service(self, project: str, service: str, include_secrets: bool = False) -> dict[str, Any]:
         return self.verify(
             self.get,
             self.build_path("project", project, "service", service),
+            params={"include_secrets": "true"} if include_secrets else None,
             result_key="service",
         )
 
@@ -404,9 +405,10 @@ class AivenClient(AivenClientBase):
         path = self.build_path("project", project, "service", service, "user", username)
         return self.verify(self.delete, path)
 
-    def get_service_user(self, project: str, service: str, username: str) -> Mapping:
+    def get_service_user(self, project: str, service: str, username: str, include_secrets: bool = False) -> Mapping:
         path = self.build_path("project", project, "service", service, "user", username)
-        return self.verify(self.get, path, result_key="user")
+        params = {"include_secrets": "true"} if include_secrets else None
+        return self.verify(self.get, path, params=params, result_key="user")
 
     def acknowledge_service_user_certificate(self, project: str, service: str, username: str) -> Mapping:
         path = self.build_path("project", project, "service", service, "user", username)
