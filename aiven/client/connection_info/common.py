@@ -35,4 +35,7 @@ class Store(Enum):
         if write:
             value = getter()
             with open(path, "w", encoding="utf-8") as fob:
+                # These files include the service user's private key, so restrict the mode before
+                # any of the value is written. Same pattern as argx.Config.save().
+                os.chmod(fob.name, 0o600)
                 fob.write(value)
