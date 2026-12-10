@@ -118,7 +118,7 @@ def _flattened_dict(key: str, value: Any, requested_keys: Collection[str] = ()) 
     # Recurse as necessary
     if is_dict:
         for subkey, subvalue in value.items():
-            yield from _flattened_dict((key + "." if key else "") + subkey, subvalue)
+            yield from _flattened_dict((key + "." if key else "") + subkey, subvalue, requested_keys)
 
 
 def yield_table(  # noqa
