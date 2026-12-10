@@ -1339,7 +1339,7 @@ class AivenCLI(argx.CommandLineTool):
     @arg("-W", "--overwrite", action="store_true", help="Save and overwrite certificate and key files")
     def service__connection_info__kafkacat(self) -> None:
         """kafkacat command string"""
-        service = self.client.get_service(project=self.get_project(), service=self.args.service_name)
+        service = self.client.get_service(project=self.get_project(), service=self.args.service_name, include_secrets=True)
         store = self._get_store_from_args()
 
         if self.args.kafka_authentication_method == "certificate":
@@ -1388,7 +1388,7 @@ class AivenCLI(argx.CommandLineTool):
     @arg("-W", "--overwrite", action="store_true", help="Save and overwrite certificate and key files")
     def service__connection_info__kcat(self) -> None:
         """kcat command string"""
-        service = self.client.get_service(project=self.get_project(), service=self.args.service_name)
+        service = self.client.get_service(project=self.get_project(), service=self.args.service_name, include_secrets=True)
         store = self._get_store_from_args()
 
         if self.args.kafka_authentication_method == "certificate":
@@ -1451,7 +1451,7 @@ class AivenCLI(argx.CommandLineTool):
 
     def _get_connection_info_pg(self, service_name: str) -> PGConnectionInfo:
         """PostgreSQL connection info"""
-        service = self.client.get_service(project=self.get_project(), service=service_name)
+        service = self.client.get_service(project=self.get_project(), service=service_name, include_secrets=True)
 
         return PGConnectionInfo.from_service(
             service,
@@ -1544,7 +1544,7 @@ class AivenCLI(argx.CommandLineTool):
     @arg("-d", "--db")
     def service__connection_info__valkey__uri(self) -> None:
         """Valkey connection string"""
-        service = self.client.get_service(project=self.get_project(), service=self.args.service_name)
+        service = self.client.get_service(project=self.get_project(), service=self.args.service_name, include_secrets=True)
 
         ci = ValkeyConnectionInfo.from_service(
             service,
@@ -1858,7 +1858,10 @@ class AivenCLI(argx.CommandLineTool):
     def service__user_get(self) -> None:
         """Get details for a single user"""
         user = self.client.get_service_user(
-            project=self.get_project(), service=self.args.service_name, username=self.args.username
+            project=self.get_project(),
+            service=self.args.service_name,
+            username=self.args.username,
+            include_secrets=True,
         )
         layout = [["username", "type"]]
         for field in VALKEY_ACL_ARGS:

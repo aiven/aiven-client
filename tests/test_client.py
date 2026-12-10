@@ -572,3 +572,55 @@ def test_upgrade_pipeline_step_validate() -> None:
             params=None,
             data='{"comment": "validated"}',
         )
+
+
+@pytest.mark.parametrize(
+    ("include_secrets", "expected_params"),
+    [(False, None), (True, {"include_secrets": "true"})],
+)
+def test_get_service_include_secrets(include_secrets: bool, expected_params: dict[str, str] | None) -> None:
+    aiven_client = AivenClient("test_base_url")
+
+    with patch.object(aiven_client.session, "get") as get_mock:
+        get_mock.return_value = MockResponse(
+            status_code=HTTPStatus.OK,
+            headers={"Content-Type": "application/json"},
+            json_data={"service": {"service_name": "myservice"}},
+        )
+
+        response = aiven_client.get_service(project="myproject", service="myservice", include_secrets=include_secrets)
+        assert response == {"service_name": "myservice"}
+
+        get_mock.assert_called_once_with(
+            "test_base_url/v1/project/myproject/service/myservice",
+            headers={"content-type": "application/octet-stream"},
+            params=expected_params,
+            data=None,
+        )
+
+
+@pytest.mark.parametrize(
+    ("include_secrets", "expected_params"),
+    [(False, None), (True, {"include_secrets": "true"})],
+)
+def test_get_service_user_include_secrets(include_secrets: bool, expected_params: dict[str, str] | None) -> None:
+    aiven_client = AivenClient("test_base_url")
+
+    with patch.object(aiven_client.session, "get") as get_mock:
+        get_mock.return_value = MockResponse(
+            status_code=HTTPStatus.OK,
+            headers={"Content-Type": "application/json"},
+            json_data={"user": {"username": "avnadmin"}},
+        )
+
+        response = aiven_client.get_service_user(
+            project="myproject", service="myservice", username="avnadmin", include_secrets=include_secrets
+        )
+        assert response == {"username": "avnadmin"}
+
+        get_mock.assert_called_once_with(
+            "test_base_url/v1/project/myproject/service/myservice/user/avnadmin",
+            headers={"content-type": "application/octet-stream"},
+            params=expected_params,
+            data=None,
+        )
