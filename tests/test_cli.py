@@ -19,6 +19,7 @@ from unittest import mock
 from unittest.mock import ANY, MagicMock, patch
 
 import json
+import os
 import pytest
 import random
 import string
@@ -4094,3 +4095,58 @@ def test_kafka_connect_custom_plugin_class_get(capsys: CaptureFixture[str]) -> N
         plugin_class_name="io.example.MySourceConnector",
     )
     assert "io.example.MySourceConnector" in capsys.readouterr().out
+
+
+KAFKA_CERTIFICATE_SERVICE = {
+    "service_type": "kafka",
+    "components": [
+        {
+            "route": "dynamic",
+            "kafka_authentication_method": "certificate",
+            "host": "kafka.example.com",
+            "port": 12345,
+        }
+    ],
+    "users": [
+        {
+            "username": "avnadmin",
+            "access_cert": "-----BEGIN CERTIFICATE-----\nCERT\n-----END CERTIFICATE-----\n",
+            "access_key": "-----BEGIN PRIVATE KEY-----\nKEY\n-----END PRIVATE KEY-----\n",
+        }
+    ],
+}
+
+
+@pytest.mark.parametrize("command", ["kcat", "kafkacat"])
+def test_service_connection_info_restricts_written_secret_mode(tmp_path: Path, command: str) -> None:
+    """The kcat commands write the service user's private key and certificate to disk.
+
+    Those files must not be group or world readable. #480 fixed the same defect for
+    `service user-creds-download`; these commands write the same secrets through a path that was
+    missed.
+    """
+    aiven_client = mock.Mock(spec_set=AivenClient)
+    aiven_client.get_service.return_value = KAFKA_CERTIFICATE_SERVICE
+    aiven_client.get_project_ca.return_value = {
+        "certificate": "-----BEGIN CERTIFICATE-----\nCA\n-----END CERTIFICATE-----\n"
+    }
+
+    paths = {
+        "--ca": tmp_path / "ca.pem",
+        "--client-cert": tmp_path / "service.crt",
+        "--client-key": tmp_path / "service.key",
+    }
+    path_args = [part for flag, path in paths.items() for part in (flag, str(path))]
+
+    # The defect only shows under a permissive umask; the fix has to hold whatever the umask is.
+    old_umask = os.umask(0o000)
+    try:
+        build_aiven_cli(aiven_client).run(
+            args=["service", "connection-info", command, "-W", "--project", "project", *path_args, "service"]
+        )
+    finally:
+        os.umask(old_umask)
+
+    for path in paths.values():
+        mode = path.stat().st_mode & 0o777
+        assert mode == 0o600, f"{path.name} written with mode {oct(mode)}"
