@@ -192,6 +192,12 @@ IP            METRIC.PING  METRIC.QOS  NETWORK
     fuzzy_compare_assert(actual, expected)
 
 
+def test_yield_table_nested_mapping_column() -> None:
+    rows = [{"metric": {"ping": {"mean": 12, "max": 23}}}]
+    result = yield_table(rows, table_layout=["metric.ping", "metric.ping.mean"], header=False)
+    assert list(result) == ['{"max": 23, "mean": 12}  12']
+
+
 def test_yield_table() -> None:
     rows = [
         {
