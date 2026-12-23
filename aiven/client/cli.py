@@ -1833,16 +1833,9 @@ class AivenCLI(argx.CommandLineTool):
         """List service users"""
         service = self.client.get_service(project=self.get_project(), service=self.args.service_name)
         layout = [["username", "type"]]
-        if service["service_type"] == "valkey":
-            layout[0].extend(
-                [
-                    "access_control.valkey_acl_keys",
-                    "access_control.valkey_acl_commands",
-                    "access_control.valkey_acl_categories",
-                    "access_control.valkey_acl_channels",
-                    "access_control.valkey_acl_databases",
-                ]
-            )
+        for field in VALKEY_ACL_ARGS:
+            if any(field in user.get("access_control", {}) for user in service["users"]):
+                layout[0].append(f"access_control.{field}")
         self.print_response(
             service["users"],
             format=self.args.format,
