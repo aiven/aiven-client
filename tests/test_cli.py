@@ -123,6 +123,36 @@ def test_service_user_create_valkey_acl_databases() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("users", "expected"),
+    [
+        (
+            [{"username": "default", "type": "primary"}],
+            ["USERNAME  TYPE", "========  =======", "default   primary"],
+        ),
+        (
+            [
+                {"username": "default", "type": "primary"},
+                {"username": "app", "type": "normal", "access_control": {"valkey_acl_keys": ["prefix*"]}},
+            ],
+            [
+                "USERNAME  TYPE     ACCESS_CONTROL.VALKEY_ACL_KEYS",
+                "========  =======  ==============================",
+                "default   primary",
+                "app       normal   prefix*",
+            ],
+        ),
+    ],
+)
+def test_service_user_list_valkey_missing_acl_fields(
+    users: list[dict[str, Any]], expected: list[str], capsys: CaptureFixture[str]
+) -> None:
+    aiven_client = mock.Mock(spec_set=AivenClient)
+    aiven_client.get_service.return_value = {"service_type": "valkey", "users": users}
+    build_aiven_cli(aiven_client).run(args=["service", "user-list", "--project", "myproject", "myservice"])
+    assert [line.rstrip() for line in capsys.readouterr().out.splitlines()] == expected
+
+
 def test_service_user_set_access_control_valkey_acl_databases() -> None:
     aiven_client = mock.Mock(spec_set=AivenClient)
     args = [
